@@ -33,6 +33,8 @@ public class TeleOpMain extends LinearOpMode{
     @Override
     public void runOpMode() throws InterruptedException {
         drive = new MecanumDrive(hardwareMap,new Pose2d(0, 0, 0));
+        transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
+
         int modeSwitch=0;
         boolean headingLock = false;
         boolean prevCircle = false;
