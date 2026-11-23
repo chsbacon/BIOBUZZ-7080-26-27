@@ -108,7 +108,7 @@ public final class MecanumDrive {
     public final AccelConstraint defaultAccelConstraint =
             new ProfileAccelConstraint(PARAMS.minProfileAccel, PARAMS.maxProfileAccel);
 
-    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor;
+    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor, transferMotor, launchMotor;
 
     public final VoltageSensor voltageSensor;
 
@@ -123,7 +123,7 @@ public final class MecanumDrive {
     private final DownsampledWriter mecanumCommandWriter = new DownsampledWriter("MECANUM_COMMAND", 50_000_000);
 
     public class DriveLocalizer implements Localizer {
-        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor;
+        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor, transferMotor, launchMotor;
         public final IMU imu;
 
         private int lastLeftFrontPos, lastleftBackPos, lastrightBackPos, lastRightFrontPos;
@@ -137,6 +137,8 @@ public final class MecanumDrive {
             rightBack = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightBack));
             rightFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
             intakeMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.intakeMotor));
+            transferMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.transferMotor));
+            launchMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.launchMotor));
             leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
             leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
             imu = lazyImu.get();
@@ -235,6 +237,10 @@ public final class MecanumDrive {
         rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
         intakeMotor = hardwareMap.get(DcMotorEx.class,"intakeMotor");
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transferMotor = hardwareMap.get(DcMotorEx.class,"transferMotor");
+        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launchMotor = hardwareMap.get(DcMotorEx.class,"launchMotor");
+        launchMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

@@ -39,6 +39,8 @@ public class TeleOpMain extends LinearOpMode{
         double prevDpadAngle=0;
         boolean debounce = true;
         double intakePower=0;
+        double launchPower = 0;
+        boolean launchDebounce = false;
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
@@ -92,6 +94,22 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = true;
             }
             drive.intakeMotor.setPower(intakePower);
+            if(gamepad2.x && !launchDebounce) {
+                if (gamepad2.right_bumper && !launchDebounce) {
+                    launchPower += 0.05;
+                    launchDebounce = true;
+                }
+                if (gamepad2.left_bumper && !launchDebounce) {
+                    launchPower -= 0.05;
+                    launchDebounce = true;
+                }
+            } else {
+                launchPower=gamepad2.right_stick_y;
+            }
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x) {
+                launchDebounce = false;
+            }
+            drive.launchMotor.setPower(launchPower);
             if(modeSwitch == 1){
                 /*targetHeading = Math.toDegrees(Math.atan2(rotInput.y,rotInput.x)-Math.toRadians(angle));
                 error= normalizeAngle(targetHeading - angle);
@@ -113,6 +131,7 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("mode",modeSwitch);
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
+            telemetry.addData("launchVar",launchPower);
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
