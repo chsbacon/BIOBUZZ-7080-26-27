@@ -40,7 +40,9 @@ public class TeleOpMain extends LinearOpMode{
         boolean debounce = true;
         double intakePower=0;
         double launchPower = 0;
+        double transferPower = 0;
         boolean launchDebounce = false;
+        boolean anotherVariable = false;
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
@@ -94,30 +96,38 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = true;
             }
             drive.intakeMotor.setPower(intakePower);
-            if(gamepad2.x && !launchDebounce) {
-                if (gamepad2.right_bumper && !launchDebounce) {
-                    launchPower += 0.05;
-                    launchDebounce = true;
-                }
-                if (gamepad2.left_bumper && !launchDebounce) {
-                    launchPower -= 0.05;
-                    launchDebounce = true;
-                }
-            } else {
-                launchPower=gamepad2.right_stick_y;
+            if(!anotherVariable){
+                transferPower = gamepad2.left_stick_y;
+            } else if((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce){
+                transferPower = (gamepad2.dpad_up) ? (0.75) : (-0.75);
+                launchDebounce = true;
             }
-            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x) {
+            if(gamepad2.x && !launchDebounce){
+                anotherVariable = !anotherVariable;
+                launchDebounce = true;
+            }
+            if(!anotherVariable){
+                launchPower=gamepad2.right_stick_y;
+            }else if ((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
+                //TODO is negitive or positive the right type or rotation
+                launchPower = (gamepad2.right_bumper) ? (launchPower + 0.05):(launchPower - 0.05);
+                launchDebounce = true;
+            }
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x && !gamepad2.dpad_up && !gamepad2.dpad_down) {
                 launchDebounce = false;
             }
-            drive.launchMotor.setPower(launchPower);
             if(modeSwitch == 1){
-                /*targetHeading = Math.toDegrees(Math.atan2(rotInput.y,rotInput.x)-Math.toRadians(angle));
-                error= normalizeAngle(targetHeading - angle);
-                */
                 rotPower= -gamepad1.right_stick_x;
             }else {
                 rotPower = error * pCoff;
             }
+            //gives power to moters, either directly or using Vectors
+            if(gamepad2.a)
+                launchPower=0;
+            if(gamepad2.b)
+                transferPower=0;
+            drive.launchMotor.setPower(launchPower);
+            drive.transferMotor.setPower(transferPower);
             drive.setDrivePowers(new PoseVelocity2d(
                     rot,
                     rotPower
