@@ -28,6 +28,7 @@ public class launchAuto extends LinearOpMode {
         wait(5);
         launchMotor.setPower(0);
         transferMotor.setPower(0);
+        //goo
         Actions.runBlocking(
                 drive.actionBuilder(new Pose2d(40, -12, Math.toRadians(180)))
                         .setTangent(Math.toRadians(-90))
