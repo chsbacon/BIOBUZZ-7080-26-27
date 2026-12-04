@@ -23,8 +23,8 @@ public class launchAuto extends LinearOpMode {
                         .strafeTo(new Vector2d(40,-12))
                         .build()
         );
-        launchMotor.setPower(1);
-        transferMotor.setPower(1);
+        launchMotor.setPower(.7);
+        transferMotor.setPower(.3);
         wait(5);
         launchMotor.setPower(0);
         transferMotor.setPower(0);
