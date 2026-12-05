@@ -142,6 +142,10 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
             telemetry.addData("launchVar",launchPower);
+            telemetry.addData("LB", drive.leftBack.getPower());
+            telemetry.addData("LF", drive.leftFront.getPower());
+            telemetry.addData("RB", drive.rightBack.getPower());
+            telemetry.addData("RF", drive.rightFront.getPower());
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
