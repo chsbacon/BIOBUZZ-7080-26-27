@@ -16,6 +16,8 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 
 import org.firstinspires.ftc.teamcode.Drawing;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -33,8 +35,9 @@ public class TeleOpMain extends LinearOpMode{
     @Override
     public void runOpMode() throws InterruptedException {
         drive = new MecanumDrive(hardwareMap,new Pose2d(0, 0, 0));
-        transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
-
+        DcMotorEx transferMotor = hardwareMap.get(DcMotorEx.class, "transferMotor");
+        DcMotorEx launchMotor = hardwareMap.get(DcMotorEx.class, "launchMotor");
+        double transferPower = 0.0;
         int modeSwitch=0;
         boolean headingLock = false;
         boolean prevCircle = false;
@@ -45,10 +48,23 @@ public class TeleOpMain extends LinearOpMode{
         boolean debounce = true;
         double intakePower=0;
         while(opModeIsActive()) {
+            launchMotor.setPower(gamepad2.right_stick_y);
+            transferMotor.setPower(transferPower);
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
             Pose2d pose = drive.localizer.getPose();
             double angle = Math.toDegrees(pose.heading.toDouble());
+            if(gamepad2.b){transferPower = 0;}
+
+            if(gamepad2.y && debounce && transferPower < 1) {
+                transferPower += 0.1;
+                debounce = false;
+            }
+            if(gamepad2.a && debounce && transferPower > 0) {
+                transferPower -= 0.1;
+                debounce = false;
+            }
+
             if(DpadChecker()) {
                 headingLock = true;
                 targetHeading = DpadAngle(anglesToCardnal(angle));
@@ -57,26 +73,25 @@ public class TeleOpMain extends LinearOpMode{
             if (!headingLock) {
                 targetHeading = prevDpadAngle;
             }
-            if(gamepad1.circle && !prevCircle){
-                if(modeSwitch==0){
+            if(gamepad1.circle && !prevCircle) {
+                if(modeSwitch==0) {
                     modeSwitch=1;
-                }else{
+                } else {
                     modeSwitch = 0;
                     targetHeading = anglesToCardnal(angle);
                     prevDpadAngle = targetHeading;
                     headingLock = true;
                 }
             }
+
             double error= normalizeAngle(targetHeading - angle);
-            if(Math.abs(error)<0.5){//At the request of alston, this has been changed to 0.5 degrees
+
+            if(Math.abs(error) < 0.5) {//At the request of alston, this has been changed to 0.5 degrees
                 headingLock = false;
             }
             double rotPower;
             prevCircle = gamepad1.circle;
-            Vector2d input = new Vector2d(
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x
-            );
+            Vector2d input = new Vector2d(-gamepad1.left_stick_y, -gamepad1.left_stick_x);
             //Takes inpute joystick commands and outpouts rotated verson to take into accoun the roentaion of the robot
             double[] rTheta = new double[2];
             rTheta[0]=Math.sqrt((input.x*input.x)+(input.y*input.y));
@@ -93,7 +108,7 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = false;
                 intakePower-=0.2;
             }
-            if(!gamepad1.y && !gamepad1.a){
+            if(!gamepad1.y && !gamepad1.a && !gamepad2.y && !gamepad2.a){
                 debounce = true;
             }
             drive.intakeMotor.setPower(intakePower);
@@ -118,6 +133,7 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("mode",modeSwitch);
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
+            telemetry.addData("transferPower",transferPower);
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
