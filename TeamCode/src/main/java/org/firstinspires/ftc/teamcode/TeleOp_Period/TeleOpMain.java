@@ -40,6 +40,7 @@ public class TeleOpMain extends LinearOpMode{
         boolean debounce = true;
         double intakePower=0;
         double launchPower = 0;
+        double launchSlope=0.5;
         double transferPower = 0;
         boolean launchDebounce = false;
         boolean anotherVariable = false;
@@ -48,26 +49,26 @@ public class TeleOpMain extends LinearOpMode{
             drive.updatePoseEstimate();
             Pose2d pose = drive.localizer.getPose();
             double angle = Math.toDegrees(pose.heading.toDouble());
-            if(DpadChecker()) {
+            if (DpadChecker()) {
                 headingLock = true;
-                targetHeading = DpadAngle(anglesToCardnal(angle));
+                targetHeading = DpadAngle(angle);
                 prevDpadAngle = targetHeading;
             }
             if (!headingLock) {
                 targetHeading = prevDpadAngle;
             }
-            if(gamepad1.circle && !prevCircle){
-                if(modeSwitch==0){
-                    modeSwitch=1;
-                }else{
+            if (gamepad1.circle && !prevCircle) {
+                if (modeSwitch == 0) {
+                    modeSwitch = 1;
+                } else {
                     modeSwitch = 0;
-                    targetHeading = anglesToCardnal(angle);
+                    targetHeading = angle;
                     prevDpadAngle = targetHeading;
                     headingLock = true;
                 }
             }
-            double error= normalizeAngle(targetHeading - angle);
-            if(Math.abs(error)<0.5){//At the request of alston, this has been changed to 0.5 degrees
+            double error = normalizeAngle(targetHeading - angle);
+            if (Math.abs(error) < 0.5) {//At the request of alston, this has been changed to 0.5 degrees
                 headingLock = false;
             }
             double rotPower;
@@ -78,36 +79,41 @@ public class TeleOpMain extends LinearOpMode{
             );
             //Takes inpute joystick commands and outpouts rotated verson to take into accoun the roentaion of the robot
             double[] rTheta = new double[2];
-            rTheta[0]=Math.sqrt((input.x*input.x)+(input.y*input.y));
-            rTheta[1]=(Math.atan2(input.y,input.x))-Math.toRadians(angle);
+            rTheta[0] = Math.sqrt((input.x * input.x) + (input.y * input.y));
+            rTheta[1] = (Math.atan2(input.y, input.x)) - Math.toRadians(angle);
             Vector2d rot = new Vector2d(
-                    rTheta[0]*Math.cos(rTheta[1]),
-                    rTheta[0]*Math.sin(rTheta[1])
+                    rTheta[0] * Math.cos(rTheta[1]),
+                    rTheta[0] * Math.sin(rTheta[1])
             );
-            if(gamepad1.a && debounce){
+            if (gamepad1.a && debounce) {
                 debounce = false;
-                intakePower +=0.2;
+                intakePower += 0.2;
             }
-            if (gamepad1.y && debounce){
+            if (gamepad1.y && debounce) {
                 debounce = false;
-                intakePower-=0.2;
+                intakePower -= 0.2;
             }
-            if(!gamepad1.y && !gamepad1.a){
+            if (!gamepad1.y && !gamepad1.a) {
                 debounce = true;
             }
             drive.intakeMotor.setPower(intakePower);
-            if(!anotherVariable){
-                transferPower = gamepad2.left_stick_y;
-            } else if((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce){
+            if (!anotherVariable) {
+                transferPower = 0.5*gamepad2.left_stick_y;
+            } else if ((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce) {
                 transferPower = (gamepad2.dpad_up) ? (0.75) : (-0.75);
                 launchDebounce = true;
             }
-            if(gamepad2.x && !launchDebounce){
+            if (gamepad2.x && !launchDebounce) {
                 anotherVariable = !anotherVariable;
                 launchDebounce = true;
             }
+            if (!anotherVariable && (gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce){
+                launchSlope += (gamepad2.dpad_up) ? (0.05) : (-0.05);
+                launchDebounce = true;
+            }
+
             if(!anotherVariable){
-                launchPower=gamepad2.right_stick_y;
+                launchPower=0.7*(gamepad2.right_stick_y);
             }else if ((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
                 //TODO is negitive or positive the right type or rotation
                 launchPower = (gamepad2.right_bumper) ? (launchPower + 0.05):(launchPower - 0.05);
@@ -146,6 +152,7 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("LF", drive.leftFront.getPower());
             telemetry.addData("RB", drive.rightBack.getPower());
             telemetry.addData("RF", drive.rightFront.getPower());
+            telemetry.addData("LSlope",launchSlope);
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
@@ -154,6 +161,8 @@ public class TeleOpMain extends LinearOpMode{
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
         }
     }
+
+    //Takes gyroscope angle and returns closest cardinal angle
     public double anglesToCardnal(double angle){
         if(angle >= -45 && angle <= 45){
             return 0;
