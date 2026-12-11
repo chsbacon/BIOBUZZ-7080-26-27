@@ -24,19 +24,21 @@ public class launchAuto extends LinearOpMode {
                         .build()
         );
         launchMotor.setPower(.7);
-        transferMotor.setPower(.3);
-        wait(5);
-        launchMotor.setPower(0);
-        transferMotor.setPower(0);
-        //gooo
-        Actions.runBlocking(
-                drive.actionBuilder(new Pose2d(40, -12, Math.toRadians(180)))
-                        .setTangent(Math.toRadians(-90))
-                        .splineToSplineHeading(new Pose2d(0,-45,Math.toRadians(90)),Math.toRadians(180))
-                        .setTangent(Math.toRadians(180))
-                        .splineToConstantHeading(new Vector2d(-24,-55),Math.toRadians(180))
-                        .build()
-        );
-
+        double launchStartTime = getRuntime();
+        if (getRuntime() > launchStartTime + 1000) {
+            transferMotor.setPower(.4);
+            if(getRuntime() > launchStartTime + 6000) {
+                launchMotor.setPower(0);
+                transferMotor.setPower(0);
+                Actions.runBlocking(
+                        drive.actionBuilder(new Pose2d(40, -12, Math.toRadians(180)))
+                                .setTangent(Math.toRadians(-90))
+                                .splineToSplineHeading(new Pose2d(0, -45, Math.toRadians(90)), Math.toRadians(180))
+                                .setTangent(Math.toRadians(180))
+                                .splineToConstantHeading(new Vector2d(-24, -55), Math.toRadians(180))
+                                .build()
+                );
+            }
+        }
     }
 }

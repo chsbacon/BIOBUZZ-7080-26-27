@@ -33,87 +33,63 @@ public class TeleOpMain extends LinearOpMode{
     @Override
     public void runOpMode() throws InterruptedException {
         drive = new MecanumDrive(hardwareMap,new Pose2d(0, 0, 0));
-        int modeSwitch=0;
-        boolean headingLock = false;
-        boolean prevCircle = false;
         waitForStart();
         runtime.reset();
         double targetHeading = 0;
-        double prevDpadAngle=0;
         boolean debounce = true;
-        double intakePower=0;
+        double intakePower = 0;
+
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
             Pose2d pose = drive.localizer.getPose();
             double angle = Math.toDegrees(pose.heading.toDouble());
+
             if(DpadChecker()) {
-                headingLock = true;
-                targetHeading = DpadAngle(anglesToCardnal(angle));
-                prevDpadAngle = targetHeading;
+                targetHeading = getDpadAngle();
             }
-            if (!headingLock) {
-                targetHeading = prevDpadAngle;
+            else {
+                targetHeading += gamepad1.right_stick_x;
             }
-            if(gamepad1.circle && !prevCircle){
-                if(modeSwitch==0){
-                    modeSwitch=1;
-                }else{
-                    modeSwitch = 0;
-                    targetHeading = anglesToCardnal(angle);
-                    prevDpadAngle = targetHeading;
-                    headingLock = true;
-                }
-            }
-            double error= normalizeAngle(targetHeading - angle);
-            if(Math.abs(error)<0.5){//At the request of alston, this has been changed to 0.5 degrees
-                headingLock = false;
-            }
-            double rotPower;
-            prevCircle = gamepad1.circle;
+
+            double error = normalizeAngle(targetHeading - angle);
+            double angularVelocity = error * pCoff;
+
             Vector2d input = new Vector2d(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x
             );
-            //Takes inpute joystick commands and outpouts rotated verson to take into accoun the roentaion of the robot
+
+            //Field Ort Section
             double[] rTheta = new double[2];
             rTheta[0]=Math.sqrt((input.x*input.x)+(input.y*input.y));
             rTheta[1]=(Math.atan2(input.y,input.x))-Math.toRadians(angle);
-            Vector2d rot = new Vector2d(
+            Vector2d linearVelocity = new Vector2d(
                     rTheta[0]*Math.cos(rTheta[1]),
                     rTheta[0]*Math.sin(rTheta[1])
             );
-            if(gamepad1.a && debounce){
+
+            // incremental intake code
+            if(gamepad1.a && debounce) {
                 debounce = false;
-                intakePower +=0.2;
+                intakePower += 0.2;
             }
-            if (gamepad1.y && debounce){
+            if (gamepad1.y && debounce) {
                 debounce = false;
-                intakePower-=0.2;
+                intakePower -= 0.2;
             }
-            if(!gamepad1.y && !gamepad1.a){
+            if(!gamepad1.y && !gamepad1.a) {
                 debounce = true;
             }
+
             drive.intakeMotor.setPower(intakePower);
-            if(modeSwitch == 1){
-                /*targetHeading = Math.toDegrees(Math.atan2(rotInput.y,rotInput.x)-Math.toRadians(angle));
-                error= normalizeAngle(targetHeading - angle);
-                */
-                rotPower= -gamepad1.right_stick_x;
-            }else {
-                rotPower = error * pCoff;
-            }
-            drive.setDrivePowers(new PoseVelocity2d(
-                    rot,
-                    rotPower
-                ));
+
+            drive.setDrivePowers(new PoseVelocity2d(linearVelocity, angularVelocity));
 
             telemetry.addData("x", pose.position.x);
             telemetry.addData("y", pose.position.y);
             telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
-            telemetry.addData("ortCard",anglesToCardnal(Math.toDegrees(pose.heading.toDouble())));
             telemetry.addData("error",error);
-            telemetry.addData("mode",modeSwitch);
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
             telemetry.update();
@@ -124,28 +100,19 @@ public class TeleOpMain extends LinearOpMode{
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
         }
     }
-    public double anglesToCardnal(double angle){
-        if(angle >= -45 && angle <= 45){
-            return 0;
-        } else if (angle >= -135 && angle <= 135){
-            return 90*Math.signum(angle);
-        } else {
-            return 180;
-        }
-    }
-    public double normalizeAngle(double angle) {
 
+    public double normalizeAngle(double angle) {
         while (angle >= 180) {
             angle -= 360;
         }
-
         while (angle < -180) {
             angle += 360;
         }
-
         return angle;
     }
-    public double DpadAngle (double theOtherOption){
+
+    //returns an angle corresponding to the Dpad button pressed
+    public double getDpadAngle (){
         if(gamepad1.dpad_down) {
             return 180;
         }else if(gamepad1.dpad_up){
@@ -155,9 +122,11 @@ public class TeleOpMain extends LinearOpMode{
         }else if(gamepad1.dpad_left){
             return 90;
         } else {
-            return theOtherOption;
+            return 0;
         }
     }
+
+    //returns true if the Dpad is checked
     public boolean DpadChecker (){
         if(gamepad1.dpad_down) {
             return true;
