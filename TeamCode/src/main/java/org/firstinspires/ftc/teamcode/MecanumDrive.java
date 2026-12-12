@@ -65,17 +65,17 @@ public final class MecanumDrive {
         // drive model parameters
         //public double inPerTick = 0.00303709478334;
         public double inPerTick = 0.001959;
-        public double lateralInPerTick =  0.0024864877254638313;
-        public double trackWidthTicks = 6723.530185669015;
+        public double lateralInPerTick =  0.0014317542936193343;
+        public double trackWidthTicks = 7196.780987259939;
 
         // feedforward parameters (in tick units)
         public double kS = 0.8046878918268314;
         public double kV = 0.00038811294516403685;
-        public double kA = 0.000035;
+        public double kA = 0.00005;
         public double pCoff = 0.03;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 50;
+        public double maxWheelVel = 40;
         public double minProfileAccel = -30;
         public double maxProfileAccel = 50;
 
@@ -465,14 +465,14 @@ public final class MecanumDrive {
     public PoseVelocity2d updatePoseEstimate() {
         PoseVelocity2d vel = localizer.update();
         poseHistory.add(localizer.getPose());
-        
+
         while (poseHistory.size() > 100) {
             poseHistory.removeFirst();
         }
 
         estimatedPoseWriter.write(new PoseMessage(localizer.getPose()));
-        
-        
+
+
         return vel;
     }
 

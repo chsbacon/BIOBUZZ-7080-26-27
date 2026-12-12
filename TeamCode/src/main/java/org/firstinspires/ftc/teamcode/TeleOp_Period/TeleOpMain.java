@@ -114,7 +114,7 @@ public class TeleOpMain extends LinearOpMode{
                 launchPower = (gamepad2.right_bumper) ? (launchPower + 0.05):(launchPower - 0.05);
                 launchDebounce = true;
             }
-            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x && !gamepad2.dpad_up && !gamepad2.dpad_down) {
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x && !gamepad2.dpad_up && !gamepad2.dpad_down && !gamepad2.dpad_left && !gamepad2.dpad_right) {
                 launchDebounce = false;
             }
             if(modeSwitch == 1){
@@ -137,17 +137,14 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("x", pose.position.x);
             telemetry.addData("y", pose.position.y);
             telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
-            telemetry.addData("ortCard",anglesToCardnal(Math.toDegrees(pose.heading.toDouble())));
-            telemetry.addData("error",error);
-            telemetry.addData("mode",modeSwitch);
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
-            telemetry.addData("launchVar",launchPower);
-            telemetry.addData("LB", drive.leftBack.getPower());
-            telemetry.addData("LF", drive.leftFront.getPower());
-            telemetry.addData("RB", drive.rightBack.getPower());
-            telemetry.addData("RF", drive.rightFront.getPower());
-            telemetry.addData("LSlope",launchSlope);
+            telemetry.addData("launchPower",launchPower);
+            telemetry.addData("TransferPower",transferPower);
+            telemetry.addData("LB Power", drive.leftBack.getPower());
+            telemetry.addData("LF Power", drive.leftFront.getPower());
+            telemetry.addData("RB Power", drive.rightBack.getPower());
+            telemetry.addData("RF Power", drive.rightFront.getPower());
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();
