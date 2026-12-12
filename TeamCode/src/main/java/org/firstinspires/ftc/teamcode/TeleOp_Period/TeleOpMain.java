@@ -38,7 +38,7 @@ public class TeleOpMain extends LinearOpMode{
         double targetHeading = 0;
         boolean debounce = false;
         double intakePower = 0;
-        double launchCoff = 0.7;
+        double launchCoff = 0.65;
         boolean launchDebounce = false;
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
