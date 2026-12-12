@@ -97,24 +97,19 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = true;
             }
             drive.intakeMotor.setPower(intakePower);
-            if (!anotherVariable) {
-                transferPower = 0.5*gamepad2.left_stick_y;
-            } else if ((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce) {
-                transferPower = (gamepad2.dpad_up) ? (0.75) : (-0.75);
+            if ((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce) {
+                transferPower += (gamepad2.dpad_up) ? (0.05) : (-0.05);
                 launchDebounce = true;
             }
             if (gamepad2.x && !launchDebounce) {
                 anotherVariable = !anotherVariable;
                 launchDebounce = true;
             }
-            if (!anotherVariable && (gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce){
-                launchSlope += (gamepad2.dpad_up) ? (0.05) : (-0.05);
+            if ((gamepad2.dpad_left || gamepad2.dpad_right) && !launchDebounce){
+                launchSlope += (gamepad2.dpad_right) ? (0.05) : (-0.05);
                 launchDebounce = true;
             }
-
-            if(!anotherVariable){
-                launchPower=0.7*(gamepad2.right_stick_y);
-            }else if ((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
+            if ((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
                 //TODO is negitive or positive the right type or rotation
                 launchPower = (gamepad2.right_bumper) ? (launchPower + 0.05):(launchPower - 0.05);
                 launchDebounce = true;
