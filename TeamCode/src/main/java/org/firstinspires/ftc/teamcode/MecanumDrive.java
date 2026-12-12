@@ -65,17 +65,17 @@ public final class MecanumDrive {
         // drive model parameters
         //public double inPerTick = 0.00303709478334;
         public double inPerTick = 0.001959;
-        public double lateralInPerTick =  0.0024864877254638313;
-        public double trackWidthTicks = 6723.530185669015;
+        public double lateralInPerTick =  0.0014317542936193343;
+        public double trackWidthTicks = 7196.780987259939;
 
-        // feedforward parameters (in tick units)
+        // feedforwa rd parameters (in tick units)
         public double kS = 0.8046878918268314;
         public double kV = 0.00038811294516403685;
-        public double kA = 0.000035;
+        public double kA = 0.00005;
         public double pCoff = 0.03;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 50;
+        public double maxWheelVel = 40;
         public double minProfileAccel = -30;
         public double maxProfileAccel = 50;
 
@@ -84,9 +84,9 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
-        public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double axialGain = 1.5;
+        public double lateralGain = 1.5;
+        public double headingGain = 1.5; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
@@ -108,7 +108,7 @@ public final class MecanumDrive {
     public final AccelConstraint defaultAccelConstraint =
             new ProfileAccelConstraint(PARAMS.minProfileAccel, PARAMS.maxProfileAccel);
 
-    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor;
+    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor, launchMotor, transferMotor;
 
     public final VoltageSensor voltageSensor;
 
@@ -123,7 +123,7 @@ public final class MecanumDrive {
     private final DownsampledWriter mecanumCommandWriter = new DownsampledWriter("MECANUM_COMMAND", 50_000_000);
 
     public class DriveLocalizer implements Localizer {
-        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor;
+        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor, launchMotor, transferMotor;
         public final IMU imu;
 
         private int lastLeftFrontPos, lastleftBackPos, lastrightBackPos, lastRightFrontPos;
@@ -137,6 +137,8 @@ public final class MecanumDrive {
             rightBack = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightBack));
             rightFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
             intakeMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.intakeMotor));
+            launchMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.launchMotor));
+            transferMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.transferMotor));
             leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
             leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
             rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -235,13 +237,20 @@ public final class MecanumDrive {
         rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
         rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
         intakeMotor = hardwareMap.get(DcMotorEx.class,"intakeMotor");
+        launchMotor = hardwareMap.get(DcMotorEx.class,"launchMotor");
+        transferMotor = hardwareMap.get(DcMotorEx.class,"transferMotor");
+
+        launchMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        //launchMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
         // TODO: reverse motor directions if needed
         //   leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 

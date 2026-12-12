@@ -36,19 +36,19 @@ public class TeleOpMain extends LinearOpMode{
         waitForStart();
         runtime.reset();
         double targetHeading = 0;
-        boolean debounce = true;
+        boolean debounce = false;
         double intakePower = 0;
-
+        double launchCoff = 0.7;
+        boolean launchDebounce = false;
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
             Pose2d pose = drive.localizer.getPose();
             double angle = Math.toDegrees(pose.heading.toDouble());
 
-            if(DpadChecker()) {
+            if (DpadChecker()) {
                 targetHeading = getDpadAngle();
-            }
-            else {
+            } else {
                 targetHeading += gamepad1.right_stick_x;
             }
 
@@ -62,15 +62,15 @@ public class TeleOpMain extends LinearOpMode{
 
             //Field Ort Section
             double[] rTheta = new double[2];
-            rTheta[0]=Math.sqrt((input.x*input.x)+(input.y*input.y));
-            rTheta[1]=(Math.atan2(input.y,input.x))-Math.toRadians(angle);
+            rTheta[0] = Math.sqrt((input.x * input.x) + (input.y * input.y));
+            rTheta[1] = (Math.atan2(input.y, input.x)) - Math.toRadians(angle);
             Vector2d linearVelocity = new Vector2d(
-                    rTheta[0]*Math.cos(rTheta[1]),
-                    rTheta[0]*Math.sin(rTheta[1])
+                    rTheta[0] * Math.cos(rTheta[1]),
+                    rTheta[0] * Math.sin(rTheta[1])
             );
 
             // incremental intake code
-            if(gamepad1.a && debounce) {
+            if (gamepad1.a && debounce) {
                 debounce = false;
                 intakePower += 0.2;
             }
@@ -78,10 +78,26 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = false;
                 intakePower -= 0.2;
             }
-            if(!gamepad1.y && !gamepad1.a) {
+            if (!gamepad1.y && !gamepad1.a) {
                 debounce = true;
             }
+            if (gamepad2.left_bumper && launchDebounce && launchCoff > 0) {
+                launchCoff -= 0.05;
+                launchDebounce = false;
+            }
+            if (gamepad2.right_bumper && launchDebounce && launchCoff < 1) {
+                launchCoff += 0.05;
+                launchDebounce = false;
+            }
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper){launchDebounce = true;}
 
+            double launchMax = 1860;
+            double launchTarget = launchMax * launchCoff;
+            double transferPower = gamepad2.right_stick_y*0.3;
+            //double launchPower = gamepad2.left_stick_y;
+            drive.transferMotor.setPower(transferPower);
+            drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);
+            //drive.launchMotor.setPower(launchPower);
             drive.intakeMotor.setPower(intakePower);
 
             drive.setDrivePowers(new PoseVelocity2d(linearVelocity, angularVelocity));
@@ -92,6 +108,12 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("error",error);
             telemetry.addData("targetHeading",targetHeading);
             telemetry.addData("targetHeading-angle",targetHeading-angle);
+            telemetry.addData("transferPower",transferPower);
+            telemetry.addData("intakePower",intakePower);
+            telemetry.addData("launchPower",drive.launchMotor.getVelocity()/launchMax);
+            telemetry.addData("launchTPS",drive.launchMotor.getVelocity());
+            telemetry.addData("launch Multiplier", launchCoff);
+
             telemetry.update();
 
             TelemetryPacket packet = new TelemetryPacket();

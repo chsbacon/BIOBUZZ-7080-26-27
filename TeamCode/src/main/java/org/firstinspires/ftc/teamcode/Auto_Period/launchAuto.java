@@ -25,7 +25,7 @@ public class launchAuto extends LinearOpMode {
         );
         launchMotor.setPower(.7);
         double launchStartTime = getRuntime();
-        if (getRuntime() > launchStartTime + 1000) {
+        if (getRuntime() > launchStartTime + 1500) {
             transferMotor.setPower(.4);
             if(getRuntime() > launchStartTime + 6000) {
                 launchMotor.setPower(0);
