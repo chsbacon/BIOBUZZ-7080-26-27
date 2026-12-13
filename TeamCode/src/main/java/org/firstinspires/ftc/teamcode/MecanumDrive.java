@@ -139,7 +139,7 @@ public final class MecanumDrive {
             transferMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.transferMotor));
             launchMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.launchMotor));
             leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
-            leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+            //leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
             rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
             imu = lazyImu.get();
 
