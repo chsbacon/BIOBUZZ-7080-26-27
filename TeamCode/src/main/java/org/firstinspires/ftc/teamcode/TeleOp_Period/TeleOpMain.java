@@ -61,7 +61,7 @@ public class TeleOpMain extends LinearOpMode{
                 targetHeading = prevDpadAngle;
             }
             /*
-            ~~~~~ Switch between modes logic
+            ~~~~~ Switch between manule and dpad modes logic
             */
             if (gamepad1.circle && !prevCircle) {
                 if (modeSwitch == 0) {
@@ -164,7 +164,6 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("RB Power", drive.rightBack.getPower());
             telemetry.addData("RF Power", drive.rightFront.getPower());
             telemetry.update();
-
             TelemetryPacket packet = new TelemetryPacket();
             packet.fieldOverlay().setStroke("#3F51B5");
             Drawing.drawRobot(packet.fieldOverlay(), pose);
