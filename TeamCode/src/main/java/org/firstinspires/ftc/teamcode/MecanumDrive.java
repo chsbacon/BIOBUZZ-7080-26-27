@@ -68,7 +68,7 @@ public final class MecanumDrive {
         public double lateralInPerTick =  0.0014317542936193343;
         public double trackWidthTicks = 7196.780987259939;
 
-        // feedforwa rd parameters (in tick units)
+        // feedforward parameters (in tick units)
         public double kS = 0.8046878918268314;
         public double kV = 0.00038811294516403685;
         public double kA = 0.00005;
@@ -92,7 +92,7 @@ public final class MecanumDrive {
         public double lateralVelGain = 0.0;
         public double headingVelGain = 0.0; // shared with turn
     }
-//goooo
+
     public static Params PARAMS = new Params();
 
     public final MecanumKinematics kinematics = new MecanumKinematics(
@@ -108,7 +108,7 @@ public final class MecanumDrive {
     public final AccelConstraint defaultAccelConstraint =
             new ProfileAccelConstraint(PARAMS.minProfileAccel, PARAMS.maxProfileAccel);
 
-    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor, launchMotor, transferMotor;
+    public final DcMotorEx leftFront, leftBack, rightBack, rightFront, intakeMotor, transferMotor, launchMotor;
 
     public final VoltageSensor voltageSensor;
 
@@ -123,7 +123,7 @@ public final class MecanumDrive {
     private final DownsampledWriter mecanumCommandWriter = new DownsampledWriter("MECANUM_COMMAND", 50_000_000);
 
     public class DriveLocalizer implements Localizer {
-        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor, launchMotor, transferMotor;
+        public final Encoder leftFront, leftBack, rightBack, rightFront,intakeMotor, transferMotor, launchMotor;
         public final IMU imu;
 
         private int lastLeftFrontPos, lastleftBackPos, lastrightBackPos, lastRightFrontPos;
@@ -137,8 +137,8 @@ public final class MecanumDrive {
             rightBack = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightBack));
             rightFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
             intakeMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.intakeMotor));
-            launchMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.launchMotor));
             transferMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.transferMotor));
+            launchMotor = new OverflowEncoder(new RawEncoder(MecanumDrive.this.launchMotor));
             leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
             leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
             rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -237,19 +237,18 @@ public final class MecanumDrive {
         rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
         rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
         intakeMotor = hardwareMap.get(DcMotorEx.class,"intakeMotor");
-        launchMotor = hardwareMap.get(DcMotorEx.class,"launchMotor");
-        transferMotor = hardwareMap.get(DcMotorEx.class,"transferMotor");
-
-        launchMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        //launchMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transferMotor = hardwareMap.get(DcMotorEx.class,"transferMotor");
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launchMotor = hardwareMap.get(DcMotorEx.class,"launchMotor");
+        launchMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
         // TODO: reverse motor directions if needed
         //   leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -466,14 +465,14 @@ public final class MecanumDrive {
     public PoseVelocity2d updatePoseEstimate() {
         PoseVelocity2d vel = localizer.update();
         poseHistory.add(localizer.getPose());
-        
+
         while (poseHistory.size() > 100) {
             poseHistory.removeFirst();
         }
 
         estimatedPoseWriter.write(new PoseMessage(localizer.getPose()));
-        
-        
+
+
         return vel;
     }
 
