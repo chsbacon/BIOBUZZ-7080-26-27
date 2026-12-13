@@ -12,13 +12,13 @@ public class justPark extends LinearOpMode{
         //myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-61, 0, 0))
         //                .splineToLinearHeading(new Pose2d(-35, -60 , Math.toRadians(90)), Math.toRadians(-90))
         //  goo              .build());
-        Pose2d beginPose = new Pose2d(-61, -55, Math.toRadians(180));
+        Pose2d beginPose = new Pose2d(-61, -60, Math.toRadians(180));
         MecanumDrive drive = new MecanumDrive(hardwareMap, beginPose);
         waitForStart();
 
         Actions.runBlocking(
                 drive.actionBuilder(beginPose)
-                        .strafeTo(new Vector2d(-49,-55))
+                        .strafeTo(new Vector2d(-22,-60))
                         .build()
         );
     }

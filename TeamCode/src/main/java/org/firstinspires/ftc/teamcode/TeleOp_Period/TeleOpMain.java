@@ -40,6 +40,8 @@ public class TeleOpMain extends LinearOpMode{
         double intakePower = 0;
         double launchCoff = 0.65;
         boolean launchDebounce = false;
+        boolean transferDebounce = false;
+        double transferPower = 0.0;
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
@@ -90,10 +92,22 @@ public class TeleOpMain extends LinearOpMode{
                 launchDebounce = false;
             }
             if (!gamepad2.left_bumper && !gamepad2.right_bumper){launchDebounce = true;}
-
+            if (gamepad2.a && transferDebounce){
+                transferPower = -0.3;
+                transferDebounce = false;
+            }
+            if (gamepad2.y && transferDebounce){
+                transferPower = .3;
+                transferDebounce = false;
+            }
+            if (gamepad2.b && transferDebounce){
+                transferPower = 0;
+                transferDebounce = false;
+            }
+            if(!gamepad2.a && !gamepad2.y && !gamepad2.b){transferDebounce = true;}
             double launchMax = 1860;
             double launchTarget = launchMax * launchCoff;
-            double transferPower = gamepad2.right_stick_y*0.3;
+            //double transferPower = gamepad2.right_stick_y*0.3;
             //double launchPower = gamepad2.left_stick_y;
             drive.transferMotor.setPower(transferPower);
             drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);

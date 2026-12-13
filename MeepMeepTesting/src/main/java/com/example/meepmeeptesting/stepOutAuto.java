@@ -19,8 +19,8 @@ public class stepOutAuto {
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 18)
                 .build();
 
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-61, -55, Math.toRadians(0)))
-                .strafeTo(new Vector2d(-49,-55))
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-61, -60, Math.toRadians(0)))
+                .strafeTo(new Vector2d(-22,-60))
                 .build());
         Image customImg = null;
         try {
