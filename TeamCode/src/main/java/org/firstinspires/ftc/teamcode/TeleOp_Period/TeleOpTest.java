@@ -33,6 +33,7 @@ public class TeleOpTest extends LinearOpMode{
         waitForStart();
         runtime.reset();
         while(opModeIsActive()) {
+            //test
             drive.transferMotor.setPower(-1);
             Pose2d pose = drive.localizer.getPose();
             telemetry.update();
