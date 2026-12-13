@@ -110,7 +110,7 @@ public class TeleOpMain extends LinearOpMode{
             telemetry.addData("targetHeading-angle",targetHeading-angle);
             telemetry.addData("transferPower",transferPower);
             telemetry.addData("intakePower",intakePower);
-            telemetry.addData("launchPower",drive.launchMotor.getVelocity()/launchMax);
+            telemetry.addData("launchPower",gamepad2.right_stick_y*launchCoff);
             telemetry.addData("launchTPS",drive.launchMotor.getVelocity());
             telemetry.addData("launch Multiplier", launchCoff);
 
