@@ -42,7 +42,8 @@ public class TeleOpMain extends LinearOpMode{
         double launchPower = 0;
         double transferPower = 0;
         boolean launchDebounce = false;
-        double finalDriveAngle;
+        boolean transferDebounce =false;
+        double angleVelocity;
         double pCoff = MecanumDrive.PARAMS.pCoff;
         while(opModeIsActive()) {
             /*
@@ -59,6 +60,9 @@ public class TeleOpMain extends LinearOpMode{
             if (!headingLock) {
                 targetHeading = prevDpadAngle;
             }
+            /*
+            ~~~~~ Switch between modes logic
+            */
             if (gamepad1.circle && !prevCircle) {
                 if (modeSwitch == 0) {
                     modeSwitch = 1;
@@ -74,13 +78,13 @@ public class TeleOpMain extends LinearOpMode{
                 headingLock = false;
             }
             prevCircle = gamepad1.circle;
+            /*
+            ~~~~~~Rotating for field ort
+            */
             Vector2d input = new Vector2d(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x
             );
-            /*
-            ~~~~~~Rotating for field ort
-            */
             double[] rTheta = new double[2];
             rTheta[0] = Math.sqrt((input.x * input.x) + (input.y * input.y));
             rTheta[1] = (Math.atan2(input.y, input.x)) - Math.toRadians(angle);
@@ -106,37 +110,47 @@ public class TeleOpMain extends LinearOpMode{
             /*
             ~~~~~Transfer Logic
             */
-            if ((gamepad2.dpad_up || gamepad2.dpad_down) && !launchDebounce) {
-                transferPower += (gamepad2.dpad_up) ? (0.05) : (-0.05);
-                launchDebounce = true;
+            if ((gamepad2.dpad_up || gamepad2.dpad_down) && !transferDebounce) {
+                transferPower += (gamepad2.dpad_up) ? (0.1) : (-0.1);
+                transferDebounce = true;
             }
             drive.transferMotor.setPower(transferPower);
             /*
             ~~~~~Launch Logic
             */
-            if ((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
-                launchPower += (gamepad2.right_bumper) ? (0.05):(-0.05);
+            //during testing yesterday 0.8 was for yellow and 0.9 was for red/blue, so I have that mapped to left and right bumper
+            if((gamepad2.right_bumper||gamepad2.left_bumper) && !launchDebounce){
+                launchPower = (gamepad2.right_bumper) ? (0.8) : (0.9);
                 launchDebounce = true;
+            }else{
+                if ((gamepad2.dpad_right || gamepad2.dpad_left) && !launchDebounce) {
+                    launchPower += (gamepad2.dpad_right) ? (0.05) : (-0.05);
+                    launchDebounce = true;
+                }
             }
             drive.launchMotor.setPower(launchPower);
             /*
             ~~~~~Final Driving Logic Logic
             */
             if(modeSwitch == 1){
-                finalDriveAngle= -gamepad1.right_stick_x;
+                angleVelocity= -gamepad1.right_stick_x;
             }else {
-                finalDriveAngle = error * pCoff;
+                //TODO Change pCoff if robot PID is not working
+                angleVelocity = error * pCoff;
             }
-            //For Vel2d input one is r, input two is theta
+            //For PoseVel2d input one is x and y vel as vector, and input two is angular valocity
             drive.setDrivePowers(new PoseVelocity2d(
                     rotatedJoystickInput,
-                    finalDriveAngle
+                    angleVelocity
                 ));
             /*
             ~~~~~Misc Logic + telementry
             */
-            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.x && !gamepad2.dpad_up && !gamepad2.dpad_down && !gamepad2.dpad_left && !gamepad2.dpad_right) {
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper && !gamepad2.dpad_right && !gamepad2.dpad_left) {
                 launchDebounce = false;
+            }
+            if(!gamepad2.dpad_up && !gamepad2.dpad_down){
+                transferDebounce=false;
             }
             telemetry.addData("x", pose.position.x);
             telemetry.addData("y", pose.position.y);
