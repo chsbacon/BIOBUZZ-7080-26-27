@@ -74,44 +74,52 @@ public class TeleOpMain extends LinearOpMode{
             // incremental intake code
             if (gamepad1.a && debounce) {
                 debounce = false;
-                intakePower += 0.2;
+                intakePower = -0.55;
             }
             if (gamepad1.y && debounce) {
                 debounce = false;
-                intakePower -= 0.2;
+                intakePower = 0.55;
             }
-            if (!gamepad1.y && !gamepad1.a) {
+            if(gamepad1.b && debounce){
+                intakePower = 0;
+                debounce = false;
+            }
+            if (!gamepad1.y && !gamepad1.a && !gamepad1.b) {
                 debounce = true;
             }
             if (gamepad2.left_bumper && launchDebounce && launchCoff > 0) {
-                launchCoff -= 0.05;
+                launchCoff -= 0.025;
                 launchDebounce = false;
             }
             if (gamepad2.right_bumper && launchDebounce && launchCoff < 1) {
-                launchCoff += 0.05;
+                launchCoff += 0.025;
                 launchDebounce = false;
             }
             if (!gamepad2.left_bumper && !gamepad2.right_bumper){launchDebounce = true;}
             if (gamepad2.a && transferDebounce){
-                transferPower = -0.3;
+                transferPower = 0.45;
                 transferDebounce = false;
             }
             if (gamepad2.y && transferDebounce){
-                transferPower = .3;
+                transferPower = -.45;
+                transferDebounce = false;
+            }
+            if(gamepad2.x && transferDebounce){
+                transferPower = -0.45/2;
                 transferDebounce = false;
             }
             if (gamepad2.b && transferDebounce){
                 transferPower = 0;
                 transferDebounce = false;
             }
-            if(!gamepad2.a && !gamepad2.y && !gamepad2.b){transferDebounce = true;}
+            if(!gamepad2.a && !gamepad2.y && !gamepad2.b && !gamepad2.x){transferDebounce = true;}
             double launchMax = 1860;
             double launchTarget = launchMax * launchCoff;
             //double transferPower = gamepad2.right_stick_y*0.3;
             //double launchPower = gamepad2.left_stick_y;
             drive.transferMotor.setPower(transferPower);
-            drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);
-            //drive.launchMotor.setPower(launchPower);
+           // drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);
+            drive.launchMotor.setPower(gamepad2.right_stick_y*launchCoff);
             drive.intakeMotor.setPower(intakePower);
 
             drive.setDrivePowers(new PoseVelocity2d(linearVelocity, angularVelocity));
