@@ -23,18 +23,19 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 //TODO change controller logic to when press Dpad in mode 1 to go to cardnal minus angle of robot
 //TODO update all file pathing for accuracy
-//This is just a test comment u can delete this if u see it
+
 @TeleOp(name="TeleOpMain")
 public class TeleOpMain extends LinearOpMode{
     private MecanumDrive drive;
-
     ElapsedTime runtime = new ElapsedTime();
 
     @Override
     public void runOpMode() throws InterruptedException {
+
         drive = new MecanumDrive(hardwareMap,new Pose2d(0, 0, 0));
         waitForStart();
         runtime.reset();
+
         double targetHeading = 0;
         boolean debounce = false;
         double intakePower = 0;
@@ -42,6 +43,7 @@ public class TeleOpMain extends LinearOpMode{
         boolean launchDebounce = false;
         boolean transferDebounce = false;
         double transferPower = 0.0;
+
         while(opModeIsActive()) {
             double pCoff = MecanumDrive.PARAMS.pCoff;
             drive.updatePoseEstimate();
@@ -62,7 +64,7 @@ public class TeleOpMain extends LinearOpMode{
                     -gamepad1.left_stick_x
             );
 
-            //Field Ort Section
+            // Field Ort Section
             double[] rTheta = new double[2];
             rTheta[0] = Math.sqrt((input.x * input.x) + (input.y * input.y));
             rTheta[1] = (Math.atan2(input.y, input.x)) - Math.toRadians(angle);
@@ -71,7 +73,7 @@ public class TeleOpMain extends LinearOpMode{
                     rTheta[0] * Math.sin(rTheta[1])
             );
 
-            // incremental intake code
+            // Button actions code
             if (gamepad1.a && debounce) {
                 debounce = false;
                 intakePower = -0.55;
@@ -80,7 +82,7 @@ public class TeleOpMain extends LinearOpMode{
                 debounce = false;
                 intakePower = 0.55;
             }
-            if(gamepad1.b && debounce){
+            if (gamepad1.b && debounce) {
                 intakePower = 0;
                 debounce = false;
             }
@@ -95,30 +97,39 @@ public class TeleOpMain extends LinearOpMode{
                 launchCoff += 0.025;
                 launchDebounce = false;
             }
-            if (!gamepad2.left_bumper && !gamepad2.right_bumper){launchDebounce = true;}
-            if (gamepad2.a && transferDebounce){
+            if (!gamepad2.left_bumper && !gamepad2.right_bumper) {
+                launchDebounce = true;
+            }
+            if (gamepad2.a && transferDebounce) {
                 transferPower = 0.45;
                 transferDebounce = false;
             }
-            if (gamepad2.y && transferDebounce){
+            if (gamepad2.y && transferDebounce) {
                 transferPower = -.45;
                 transferDebounce = false;
             }
-            if(gamepad2.x && transferDebounce){
+            if(gamepad2.x && transferDebounce) {
                 transferPower = -0.45/2;
                 transferDebounce = false;
             }
-            if (gamepad2.b && transferDebounce){
+            if (gamepad2.b && transferDebounce) {
                 transferPower = 0;
                 transferDebounce = false;
             }
-            if(!gamepad2.a && !gamepad2.y && !gamepad2.b && !gamepad2.x){transferDebounce = true;}
+            if(!gamepad2.a && !gamepad2.y && !gamepad2.b && !gamepad2.x) {
+                transferDebounce = true;
+            }
+
             double launchMax = 1860;
-            double launchTarget = launchMax * launchCoff;
-            //double transferPower = gamepad2.right_stick_y*0.3;
-            //double launchPower = gamepad2.left_stick_y;
+            // double launchTarget = launchMax * launchCoff;
+
+            // double transferPower = gamepad2.right_stick_y * 0.3;
+            // double launchPower = gamepad2.left_stick_y;
+
             drive.transferMotor.setPower(transferPower);
-           // drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);
+
+            // drive.launchMotor.setVelocity(launchTarget*gamepad2.left_stick_y);
+
             drive.launchMotor.setPower(gamepad2.right_stick_y*launchCoff);
             drive.intakeMotor.setPower(intakePower);
 
@@ -145,25 +156,24 @@ public class TeleOpMain extends LinearOpMode{
         }
     }
 
+    // Normalizes angle to domain such that -180 < angle <= 180
     public double normalizeAngle(double angle) {
-        while (angle >= 180) {
+        while (angle > 180) {
             angle -= 360;
         }
-        while (angle < -180) {
+        while (angle <= -180) {
             angle += 360;
         }
         return angle;
     }
 
-    //returns an angle corresponding to the Dpad button pressed
-    public double getDpadAngle (){
+    // Returns angle corresponding to Dpad button pressed
+    public double getDpadAngle() {
         if(gamepad1.dpad_down) {
             return 180;
-        }else if(gamepad1.dpad_up){
-            return 0;
-        }else if(gamepad1.dpad_right) {
+        } else if(gamepad1.dpad_right) {
             return -90;
-        }else if(gamepad1.dpad_left){
+        } else if(gamepad1.dpad_left) {
             return 90;
         } else {
             return 0;
@@ -174,11 +184,11 @@ public class TeleOpMain extends LinearOpMode{
     public boolean DpadChecker (){
         if(gamepad1.dpad_down) {
             return true;
-        }else if(gamepad1.dpad_up){
+        } else if (gamepad1.dpad_up){
             return true;
-        }else if(gamepad1.dpad_right) {
+        } else if (gamepad1.dpad_right) {
             return true;
-        }else if(gamepad1.dpad_left){
+        } else if (gamepad1.dpad_left){
             return true;
         } else{
             return false;
