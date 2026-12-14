@@ -121,6 +121,7 @@ public class TeleOpMain extends LinearOpMode{
             }
 
             double launchMax = 1860;
+
             // double launchTarget = launchMax * launchCoff;
 
             // double transferPower = gamepad2.right_stick_y * 0.3;
@@ -164,6 +165,7 @@ public class TeleOpMain extends LinearOpMode{
         while (angle <= -180) {
             angle += 360;
         }
+
         return angle;
     }
 
@@ -175,9 +177,7 @@ public class TeleOpMain extends LinearOpMode{
             return -90;
         } else if(gamepad1.dpad_left) {
             return 90;
-        } else {
-            return 0;
-        }
+        } else return 0;
     }
 
     //returns true if the Dpad is checked
@@ -188,10 +188,6 @@ public class TeleOpMain extends LinearOpMode{
             return true;
         } else if (gamepad1.dpad_right) {
             return true;
-        } else if (gamepad1.dpad_left){
-            return true;
-        } else{
-            return false;
-        }
+        } else return gamepad1.dpad_left;
     }
 }

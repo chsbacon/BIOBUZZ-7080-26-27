@@ -9,9 +9,11 @@ import org.firstinspires.ftc.teamcode.MecanumDrive;
 public class farPark extends LinearOpMode{
     @Override
     public void runOpMode() throws InterruptedException {
+
         //myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-61, 0, 0))
         //                .splineToLinearHeading(new Pose2d(-35, -60 , Math.toRadians(90)), Math.toRadians(-90))
         //  goo              .build());
+
         Pose2d beginPose = new Pose2d(-61, -60, Math.toRadians(90));
         MecanumDrive drive = new MecanumDrive(hardwareMap, beginPose);
         waitForStart();
