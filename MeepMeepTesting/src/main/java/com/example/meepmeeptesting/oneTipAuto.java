@@ -10,7 +10,7 @@ import com.noahbres.meepmeep.MeepMeep;
 import com.noahbres.meepmeep.roadrunner.DefaultBotBuilder;
 import com.noahbres.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
-public class launchDoubleIntakeToPark {
+public class oneTipAuto {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(700);
 
@@ -19,19 +19,22 @@ public class launchDoubleIntakeToPark {
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 18)
                 .build();
 
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(61, -12, Math.toRadians(180)))
-                .strafeTo(new Vector2d(40,-12))
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(61, -13, Math.toRadians(180)))
+                .strafeTo(new Vector2d(50,-13))
                 //launch()
-                .waitSeconds(1)
-                .turnTo(Math.toRadians(-90))
-                .splineToConstantHeading(new Vector2d(61,-50), Math.toRadians(-90))
+                .waitSeconds(3)
+                .setTangent(-90)
+                .splineToLinearHeading(new Pose2d(24,-52, Math.toRadians(-90)), Math.toRadians(-90))
                 .waitSeconds(1)
                 .lineToY(-60)
+                //intake
+                .waitSeconds(3)
                 .setTangent(Math.toRadians(90))
-                .splineToConstantHeading(new Vector2d(24,-60), Math.toRadians(270))
-                .waitSeconds(1)
-                .setTangent(Math.toRadians(90))
-                .splineToLinearHeading(new Pose2d(-22,-56, Math.toRadians(90)), Math.toRadians(270))
+                .splineToLinearHeading(new Pose2d(50,-13, Math.toRadians(180)), Math.toRadians(90))
+                .waitSeconds(3)
+                //launch
+                .setTangent(-90)
+                .splineToLinearHeading(new Pose2d(-22,-56, Math.toRadians(90)), Math.toRadians(180))
                 .build());
         Image customImg = null;
         try {
