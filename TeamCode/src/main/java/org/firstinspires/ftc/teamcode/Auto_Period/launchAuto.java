@@ -23,19 +23,22 @@ public class launchAuto extends LinearOpMode {
                         .strafeTo(new Vector2d(58,-12))
                         .build()
         );
+
         launchMotor.setVelocity(1075);
-        double launchStartTime = getRuntime();
+
                 Actions.runBlocking(
                          drive.actionBuilder(new Pose2d(58,-12, Math.toRadians(-180)))
                                  .waitSeconds(2.5)
                                  .build()
         );
+
         transferMotor.setPower(.6);
         Actions.runBlocking(
                 drive.actionBuilder(new Pose2d(58,-12, Math.toRadians(-180)))
                         .waitSeconds(4.5)
                         .build()
         );
+
         launchMotor.setPower(0);
         transferMotor.setPower(0);
                 Actions.runBlocking(
